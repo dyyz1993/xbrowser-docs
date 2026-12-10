@@ -28,6 +28,8 @@ jobs:
       - name: Deploy to Cloudflare Pages
         env:
           CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
+          # 账号 ID 不是 secret（wrangler whoami / 页面 URL 里到处可见），显式给免去 wrangler 选账号
+          CLOUDFLARE_ACCOUNT_ID: 89d33e8baa4ff32eb2def95cff00e91b
         if: env.CF_TOKEN_PRESENT == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
