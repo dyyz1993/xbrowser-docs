@@ -18,23 +18,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # wrangler-action 的版本探测用 `npx wrangler@4` 拉包，新的 npm 在非交互终端里没人回答
-      # 安装确认就直接取消（2026-06-23、2026-10-23 两次部署都死在这）。先把 wrangler 装进
-      # node_modules，npx 就地取材，不再触发安装确认。
+      # wrangler-action 不用：它自己的序言会去探测账号（Pages:Edit-only 的 token 列不了账号，
+      # 12-10 实测 "Failed to automatically retrieve account IDs"），step env 也没有透传干净。
+      # 改成市场仓（dyyz1993/xbrowser-marketplace deploy.yml）同款的 plain wrangler：
+      # 环境变量直接到 wrangler，token + 账号 ID 都显式给。
       - name: Install wrangler
         run: npm install --no-save wrangler@4
-      # 仓库还没有 CF_API_TOKEN 这个 secret（2026-12-10 核对：gh secret list 为空），没有它
-      # wrangler-action 必失败。缺 secret 时明确跳过并留下配法，CI 不红；配上即自动生效。
+      # 账号 ID 不是 secret（wrangler whoami / 页面 URL 里到处可见），显式给免去 wrangler 探测账号
       - name: Deploy to Cloudflare Pages
         env:
           CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
-          # 账号 ID 不是 secret（wrangler whoami / 页面 URL 里到处可见），显式给免去 wrangler 选账号
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 89d33e8baa4ff32eb2def95cff00e91b
         if: env.CF_TOKEN_PRESENT == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
-          command: pages deploy .vitepress/dist --project-name=xbrowser-docs
+        run: npx wrangler pages deploy .vitepress/dist --project-name=xbrowser-docs
       - name: Deploy skipped — CF_API_TOKEN is not set
         env:
           CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
