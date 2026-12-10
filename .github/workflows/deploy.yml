@@ -18,8 +18,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # wrangler-action 的版本探测用 `npx wrangler@4` 拉包，新的 npm 在非交互终端里没人回答
+      # 安装确认就直接取消（2026-06-23、2026-10-23 两次部署都死在这）。先把 wrangler 装进
+      # node_modules，npx 就地取材，不再触发安装确认。
+      - name: Install wrangler
+        run: npm install --no-save wrangler@4
+      # 仓库还没有 CF_API_TOKEN 这个 secret（2026-12-10 核对：gh secret list 为空），没有它
+      # wrangler-action 必失败。缺 secret 时明确跳过并留下配法，CI 不红；配上即自动生效。
       - name: Deploy to Cloudflare Pages
+        env:
+          CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
+        if: env.CF_TOKEN_PRESENT == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           command: pages deploy .vitepress/dist --project-name=xbrowser-docs
+      - name: Deploy skipped — CF_API_TOKEN is not set
+        env:
+          CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
+        if: env.CF_TOKEN_PRESENT != 'true'
+        run: |
+          echo "::warning::Deploy skipped: the CF_API_TOKEN secret is not set on this repository."
+          echo "Set it once with:  gh secret set CF_API_TOKEN --repo dyyz1993/xbrowser-docs"
+          echo "(a Cloudflare API token with Cloudflare Pages: Edit permission; the marketplace"
+          echo " repo dyyz1993/xbrowser-marketplace already has CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)."
+          echo "Until then, deploys run manually with a locally logged-in wrangler:"
+          echo "  npx wrangler pages deploy .vitepress/dist"

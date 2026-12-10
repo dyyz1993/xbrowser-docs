@@ -9,20 +9,20 @@ Get started with xbrowser in minutes.
 ## Installation
 
 ```bash
-npm install -g @dyyz1993/xbrowser
+npm install -g @xbrowser/cli
 ```
 
 Requires Node.js >= 18 and Chromium browser.
 
 ## First Steps
 
-### 1. Open a Browser Session
+### 1. Open a page
 
 ```bash
-xbrowser session open https://example.com
+xbrowser goto https://example.com
 ```
 
-This opens Chromium and navigates to the specified URL.
+The first command starts a daemon and a headless browser on its own — no session to open first. `--headed` for a real window, `--session <name>` to keep tasks apart.
 
 ### 2. Execute Commands
 
@@ -98,7 +98,7 @@ xbrowser hover "#menu"
 ```bash
 xbrowser html --selector "#main"
 xbrowser text --selector "#content"
-xbrowser getProperty "#link" href
+xbrowser eval "location.href"
 ```
 
 ### Screenshot
@@ -106,7 +106,7 @@ xbrowser getProperty "#link" href
 ```bash
 xbrowser screenshot
 xbrowser screenshot --full-page
-xbrowser screenshot --type jpeg
+xbrowser screenshot --output output/example.png
 ```
 
 ## Recording and Playback
@@ -114,10 +114,7 @@ xbrowser screenshot --type jpeg
 ### Record Actions
 
 ```bash
-# 1. Open session
-xbrowser session open https://example.com
-
-# 2. Start recording
+# 1. Start recording
 xbrowser record start --url https://example.com
 
 # 3. Perform actions in browser...
@@ -154,24 +151,19 @@ xbrowser config list
 xbrowser config set browser.executablePath /usr/bin/chromium
 ```
 
-## Daemon Mode
+## Daemon Mode (automatic)
 
-Run daemon for faster responses:
+A background daemon starts on the first command and stops itself after idle time — there is nothing to start or stop by hand:
 
 ```bash
-# Start daemon
-xbrowser daemon start
-
-# Use daemon (commands are faster)
-xbrowser "goto https://example.com && title"
-
-# Stop daemon
-xbrowser daemon stop
+xbrowser "goto https://example.com && title"   # the daemon starts on its own, the chain runs warm
 ```
 
 ## Next Steps
 
 - [Commands Reference](/guide/commands) — All available commands
+- [`xbrowser code`](/guide/code) — loops and conditions in one call
+- [The agent guide](/guide/skill) — the skill, and where to install it
 - [Architecture](/guide/architecture) — System architecture overview
 - [Plugin Development](/plugins/plugin-guide) — Create custom plugins
 - [Recording Guide](/guide/recording) — Advanced recording features
@@ -224,13 +216,7 @@ chmod +x /path/to/chromium
 
 ### Connection Refused
 
-```bash
-# Check if daemon is running
-xbrowser daemon status
-
-# Start daemon
-xbrowser daemon start
-```
+The daemon starts on the first command; if a command hangs, look at `~/.xbrowser/daemon.log`.
 
 ## Help
 

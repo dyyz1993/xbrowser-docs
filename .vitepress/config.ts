@@ -25,6 +25,8 @@ export default defineConfig({
         { text: '快速开始', link: '/guide/getting-started' },
         { text: '命令参考', link: '/guide/commands' },
         { text: '链式执行', link: '/guide/chains' },
+        { text: '一段脚本（code）', link: '/guide/code' },
+        { text: 'Agent 说明书（skill）', link: '/guide/skill' },
         { text: '架构设计', link: '/guide/architecture' },
         { text: '录制回放', link: '/guide/recording' },
       ],
