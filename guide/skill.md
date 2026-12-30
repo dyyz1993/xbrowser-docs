@@ -1,56 +1,53 @@
----
-title: Agent 说明书（skill）
----
+# 接入 AI Agent
 
-# The agent guide (skill)
+Agent 可以通过终端使用 xbrowser，也可以通过 MCP 调用浏览器工具。先确保在运行 Agent 的环境中能执行 `xbrowser --version`。
 
-xbrowser ships a guide written for the agent driving it: how to work (batch what you can plan, wait on conditions, read the page once), which browser to attach to, the commands at a glance, and what to try when something does not work. It lives in the repository at `skills/xbrowser/` and ships inside the npm package.
+## 读取当前版本的说明 {#skill}
 
-The CLI prints the copy that belongs to the installed version:
-
-```bash
-xbrowser skill            # the guide itself (SKILL.md, front matter stripped)
-xbrowser skill --list     # the guide and every reference, by name
-xbrowser skill bridge     # one reference (the user's own Chrome)
-xbrowser skill --json     # the same as an envelope
+```sh
+xbrowser skill
+xbrowser skill --list
+xbrowser skill cli
+xbrowser skill --json
 ```
 
-Because the guide travels with the package, an agent that reads it is reading the syntax of the version it is driving — not a page from its training data. `xbrowser --help` points here on its first screen. The output is never truncated at 8,000 characters: it only reads files that ship with the build, touches no daemon, starts no browser.
+`skill` 读取随 npm 包一起发布的说明。它不会启动浏览器。`--list` 列出当前版本包含的专题，选择其中的名字单独读取。常用的有 `command-reference`、`session-lifecycle`、`development`、`bridge`。如果示例与安装版本不一致，以该版本的 `--help` 与配套说明为准。
 
-## Install it where agents look for skills
+## 添加到支持 Skills 的工具 {#install}
 
-```bash
-# Claude Code, Codex, Cursor and friends — the installer asks which agents
+```sh
 npx skills add dyyz1993/xbrowser
 ```
 
-In Claude Code it can also be installed as a plugin:
+在安装器中选择要接入的工具和范围。使用 Claude Code 的插件目录时，可以在 Claude Code 内运行以下命令。
 
-```
+```text
 /plugin marketplace add dyyz1993/xbrowser
 /plugin install xbrowser@xbrowser
 ```
 
-Both paths deliver the whole directory: `SKILL.md` plus `references/` plus the two sub-skills. Claude Code tracks the commit it installed, so `claude plugin update xbrowser@xbrowser` moves an install forward with the repository.
+上述步骤安装的是给 Agent 阅读的操作指南。要为 xbrowser 增加站点命令，请使用[插件市场](/plugins/using-plugins)。
 
-## The shape of the guide
+## 使用 MCP {#mcp}
 
-`SKILL.md` is short on purpose (~150 lines / about 3,300 tokens) — it holds only what every task needs, because an agent re-sends it on every turn of a task. Everything else is one read away:
+在支持 stdio 的客户端里，把可执行文件设为 `xbrowser`，参数设为 `["mcp"]`。使用 Claude Code 时可以在终端执行下列命令。
 
-| Reference | Content |
-|-----------|---------|
-| `bridge` | Driving the user's own Chrome through the chrome-bridge extension: background tabs and what breaks there, raw `exec` commands, uploads, task-group status |
-| `cloud` | The `--cloud` browser on the NAS: billing, carrying the user's logins over, proxies and `proxyBypass` |
-| `cli` | The rest of the command line: heredocs, environment variables and switches, record and replay, the viewer, the MCP server, third-party plugins |
-| `cdp-pitfalls` | The long troubleshooting list: controlled editors, contenteditable, OOPIF iframes, file uploads, framework pages (`smart-click` / `smart-type`) |
-| `command-reference` | Every command with its parameters |
-| `session-lifecycle` | Sessions, the daemon, CDP modes, rebuilding after a code change |
-| `development` | Developing xbrowser itself: architecture, build and test, writing a plugin, lint rules |
-| `file-upload` (sub-skill) | The file-upload decision tree |
-| `content-marketing` (sub-skill) | Publishing articles with xbrowser's own plugins |
+```sh
+claude mcp add xbrowser -- xbrowser mcp
+```
 
-Read one with `xbrowser skill <name>`.
+通用配置示例，具体字段以客户端配置为准。
 
-## Why the guide is split this way
+```json
+{
+  "mcpServers": {
+    "xbrowser": { "command": "xbrowser", "args": ["mcp"] }
+  }
+}
+```
 
-Measured with GLM-5.3-Flash actually working through four tasks (12 episodes per variant): the previous single-file guide (468 lines / 9,451 tokens, re-sent every turn) cost **427,939 tokens in total**; the split guide — same build, same tasks, only the shipped text changed — cost **183,461 (−57%)**, with all 24 episodes completed correctly. The saving is almost entirely prompt tokens, and the turn count did not change: shorter per-turn context, not fewer turns.
+## 给 Agent 的首个任务 {#task}
+
+> 用名为 docs 的独立会话打开 https://example.com，读出标题和第一个 h1，保存截图并告诉我文件路径，最后关闭这个会话。
+
+验收时检查标题、文本、文件以及 `xbrowser session list`。让 Agent 优先用 `snapshot` 理解页面，执行能预先规划的步骤后再读取结果。对外发布、删除、购买等不可逆动作应保留人工确认。

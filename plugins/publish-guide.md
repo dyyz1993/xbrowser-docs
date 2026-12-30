@@ -1,522 +1,136 @@
-# XBrowser 插件市场 — 开发者完整指南
-
-> 从注册到发布、从审核到管理，一篇文档搞定所有。
-
+---
+description: 从压缩包或公开的 npm 版本提交 xbrowser 插件，检查权限、查看审核状态、发布新版本。附 HTTP 上传示例。
 ---
 
-## 目录
+# 发布到插件市场
 
-1. [快速开始（5 分钟上手）](#1-快速开始5-分钟上手)
-2. [账号注册与认证](#2-账号注册与认证)
-3. [创建你的第一个插件](#3-创建你的第一个插件)
-4. [package.json 配置详解](#4-packagejson-配置详解)
-5. [发布插件](#5-发布插件)
-6. [发布新版本](#6-发布新版本)
-7. [插件审核流程](#7-插件审核流程)
-8. [管理你的插件](#8-管理你的插件)
-9. [API 与 CI/CD 集成](#9-api-与-cicd-集成)
-10. [插件 Skill 配置](#10-插件-skill-配置)
-11. [常见问题 FAQ](#11-常见问题-faq)
+第三方作者可以在[发布页面](https://xbrowser.dev/zh/publish)提交自己的插件。先在本地检查，再选择文件或公开的 npm 包。提交市场本身不要求加入官方仓库。
 
----
+## 提交之前 {#prepare}
 
-## 1. 快速开始（5 分钟上手）
+1. 选择自己的唯一标识，替换教程里的 `hello-local`，让入口的站点名、`xbrowser.slug` 和示例保持一致。
+2. 确认代码和资源的分发授权。新模板默认保留所有权利，请按实际情况更新 `license` 并附上相应的许可文本。
+3. 补全[命令说明](./plugin-metadata#commands)、支持的站点、登录要求和权限。更新版本时修改根 `version` 和 `xbrowser.version`。
+4. 在插件目录完成以下检查，逐项处理 `errors` 并复核 `warnings`。
 
-### 发布插件（网页端，推荐）
-
-1. 打开 https://xbrowser.dev/zh/publish
-2. 使用开发者账号登录
-3. 填写插件信息并上传
-
-### CLI 工具（即将发布）
-
-如果你需要使用命令行发布（如 CI/CD 集成），可以使用 `@xbrowser/plugin-marketplace` 插件：
-
-```bash
-# 安装 xbrowser CLI（浏览器自动化引擎）
-npm install -g @xbrowser/cli
-
-# 安装 marketplace 插件（发布工具）
-xbrowser plugin install @xbrowser/plugin-marketplace
+```sh
+npm install
+npm run typecheck
+xbrowser plugin validate . --publish --json
+xbrowser plugin inspect . --json
+npm pack --dry-run
 ```
 
-> 注意：`@xbrowser/plugin-marketplace` 目前仍在开发中，暂未发布到 npm。
-> 如需 CI/CD 集成，请参考 [API 与 CI/CD 集成](#9-api-与-cicd-集成) 章节使用 curl + API 的方式。
+如果 `xbrowser plugin --help` 还没有 `--publish`，可先用 `xbrowser plugin validate . --json`，然后按元数据文档检查命令说明。基础校验不覆盖全部上架条件。
 
----
+## 选择来源 {#source}
 
-## 2. 账号注册与认证
+### 上传文件 {#archive}
 
-### 网页注册（推荐）
+运行 `npm pack` 生成 `.tgz`。先查看包内文件，确认包含入口、所需本地模块、`package.json` 和命令说明。请排除环境变量文件、令牌、浏览器数据、缓存和 `node_modules`。
 
-访问 https://xbrowser.dev/register
-
-填写邮箱、用户名、密码，注册成功后自动登录。
-
-### 获取 API Key（用于 CI/CD）
-
-登录后在 https://xbrowser.dev/account 获取 API Key，可用于自动化发布。`
-
----
-
-## 3. 创建你的第一个插件
-
-### 最小项目结构
-
-```
-my-plugin/
-├── package.json    # 插件元数据（必填）
-├── index.ts        # 插件入口（必填）
-└── README.md       # 插件说明（推荐）
+```sh
+npm pack
 ```
 
-### package.json 示例
+登录[插件市场](https://xbrowser.dev/zh/marketplace)，进入[发布插件](https://xbrowser.dev/zh/publish)，选择压缩包。一次提交一个 `.tgz` 或 `.tar.gz` 文件，压缩大小上限为 10 MiB。文件可以直接位于包根目录，也可以使用 npm 的 `package/` 前缀。请使 `package.json`、`index.ts` 或 `index.js` 入口和说明文件位于同一个根目录。
+
+市场默认先读取 `MARKET_DESCRIPTION.md`，没有市场简介时读取 `README.md`。将更新记录写在 `CHANGELOG.md` 的版本二级标题下，例如 `## 1.1.0`。表单明确填写的更新说明优先。
+
+### 登记 npm 包 {#npm}
+
+已有公开版本时，选择 npm，填写准确的包名和版本（包括作用域，例如 `@your-org/xbrowser-plugin-demo`）。市场读取该版本的 `package.json`，命令说明应位于 `xbrowser.commandsDocs`。不需要再次上传文件。
+
+在 npm 发布是独立操作。只有决定通过 npm 分发时才移除 `private: true`，并按 npm 的授权与发布流程操作。
+
+## 预览与审核 {#review}
+
+在发布页核对识别出的版本、命令、站点、依赖和权限。补充展示名、简介和标签后提交。预览仅解析清单与结构化说明，不运行插件。上传文件前仍需检查目录中是否包含敏感内容。
+
+| 状态 | 接下来做什么 |
+| --- | --- |
+| 审核中 | 在[开发者中心](https://xbrowser.dev/zh/developer)核对提交的版本，等待审核。 |
+| 需修改 | 查看拒绝原因，修改项目，递增版本后再次提交。 |
+| 已发布 | 从市场详情页复制安装命令，在干净目录安装并查看命令。 |
+
+```sh
+xbrowser plugin install hello-local --from-marketplace
+xbrowser plugin schema hello-local --json
+xbrowser hello-local hello --name Alice --json
+xbrowser plugin uninstall hello-local
+```
+
+从开发者中心进入更新或重新提交页面，使用原标识和作者账号。版本号使用稳定的 `主版本.次版本.修订号`。同一个插件一次只允许一个待审版本。市场不会用同一版本号覆盖已保存的文件。
+
+例如，线上版本为 `1.0.0`，提交 `1.1.0` 后作者会看到“待审核”。用户在审核期间仍能查看和安装 `1.0.0`。如果 `1.1.0` 被退回，修复后可提交 `1.1.1`。通过后市场才会切换到新版本。首次投稿通过审核前没有公开下载。
+
+## 通过 HTTP 提交 {#api}
+
+自动化流程可以使用[个人设置](https://xbrowser.dev/zh/profile)中的发布凭据。先把令牌安全地放入环境变量 `XBROWSER_MARKETPLACE_TOKEN`，保持日志脱敏。以下示例以正式市场为目标。预览会传输压缩包，确认内容可以共享后再执行。预览不会保存一个新版本。
+
+```sh
+curl --fail-with-body https://xbrowser.dev/api/plugins/inspect \
+  -H "Authorization: Bearer $XBROWSER_MARKETPLACE_TOKEN" \
+  -F "files=@xbrowser-plugin-hello-local-1.0.0.tgz;type=application/gzip"
+```
+
+核对 `data.slug`、`data.version`、`data.permissions`、`data.commands` 和 `data.missingDocs`。登记 npm 来源的预览改用三个表单字段 `storageType=npm`、`npmPackage` 和 `version`，省略 `files`。
+
+下一步会提交一个版本，请只在决定发布后执行。
+
+将下列字段保存为 `metadata.json`。标识和版本应与实际包匹配。文件上传使用 `storageType: "r2"`。
 
 ```json
 {
-  "name": "my-awesome-plugin",
+  "name": "本地问候",
+  "slug": "hello-local",
   "version": "1.0.0",
-  "description": "一个超棒的浏览器自动化插件",
-  "author": "Your Name",
-  "main": "index.ts",
-  "xbrowser": {
-    "slug": "my-awesome-plugin",
-    "commands": ["scrape", "click", "screenshot"],
-    "sites": ["example.com", "github.com"],
-    "tags": ["automation", "scraping", "testing"],
-    "category": "automation",
-    "license": "MIT",
-    "homepageUrl": "https://github.com/you/my-plugin",
-    "repositoryUrl": "https://github.com/you/my-plugin"
-  }
+  "description": "向指定名字问好",
+  "storageType": "r2",
+  "tags": ["example"],
+  "sites": []
 }
 ```
 
-### 插件入口文件 (index.ts)
-
-```typescript
-export default {
-  name: 'my-awesome-plugin',
-  version: '1.0.0',
-
-  // 插件支持的命令
-  commands: {
-    scrape: async ctx => {
-      const { page, args } = ctx
-      // 实现抓取逻辑
-      return { data: await page.content() }
-    },
-
-    click: async ctx => {
-      const { page, args } = ctx
-      await page.click(args.selector)
-      return { success: true }
-    },
-
-    screenshot: async ctx => {
-      const { page, args } = ctx
-      const buffer = await page.screenshot({ path: args.output })
-      return { path: args.output }
-    },
-  },
-
-  // 插件生命周期
-  onInit: async () => {
-    console.log('Plugin initialized')
-  },
-
-  onDestroy: async () => {
-    console.log('Plugin destroyed')
-  },
-}
+```sh
+curl --fail-with-body https://xbrowser.dev/api/plugins/publish \
+  -H "Authorization: Bearer $XBROWSER_MARKETPLACE_TOKEN" \
+  -F "metadata=@metadata.json;type=application/json" \
+  -F "files=@xbrowser-plugin-hello-local-1.0.0.tgz;type=application/gzip"
 ```
 
----
+登记 npm 公开版本时改成 `"storageType": "npm"`，添加 `"npmPackage": "@your-org/xbrowser-plugin-demo"`，去掉 `files` 部分。成功响应是 HTTP 201。读取 `data.status` 确认审核状态。上传压缩包时，服务会计算收到的文件摘要。可选的独立表单字段 `checksum` 使用 `sha256-` 加小写十六进制摘要，若提供则必须与文件一致。
 
-## 4. package.json 配置详解
+## 其他命令行入口 {#clients}
 
-### xbrowser 字段参考
+| 工具 | 使用方法 |
+| --- | --- |
+| 浏览器 CLI | `xbrowser create`、`xbrowser plugin validate` 和 `xbrowser plugin inspect` 负责本地开发与检查。 |
+| [投稿插件](https://github.com/dyyz1993/xbrowser-plugins/tree/master/plugins/marketplace) | 安装后可用 `xbrowser marketplace status` 和 `xbrowser marketplace publish --directory ./hello-local`。后一条会打包上传整个目录，请先检查待分发文件。 |
+| [独立市场 CLI](https://github.com/dyyz1993/xbrowser-marketplace/blob/master/docs/publish-guide.md) | 市场仓库构建后可用 `node dist/cli/index.js publish create --help`。不需要给浏览器 CLI 安装插件。 |
 
-| 字段            | 类型     | 必填 | 默认值       | 说明                        |
-| --------------- | -------- | ---- | ------------ | --------------------------- |
-| `slug`          | string   | 是\* | 从 name 生成 | 插件唯一标识（小写+连字符） |
-| `commands`      | string[] | 否   | []           | 插件支持的命令列表          |
-| `sites`         | string[] | 否   | []           | 兼容的目标网站              |
-| `tags`          | string[] | 否   | []           | 搜索标签                    |
-| `category`      | string   | 否   | -            | 分类（见下方分类列表）      |
-| `license`       | string   | 否   | "MIT"        | 开源协议                    |
-| `homepageUrl`   | string   | 否   | null         | 项目主页                    |
-| `repositoryUrl` | string   | 否   | null         | 代码仓库                    |
-| `npmPackage`    | string   | 否   | null         | npm 包名                    |
+市场仓库还提供同名的管理插件。两个插件会占用同一个 `marketplace` 命令名，请按用途选择一种。
 
-> \*`slug` 如果不指定，会自动从 `package.json` 的 `name` 字段生成（去除特殊字符，转小写）。
+## 常见错误 {#errors}
 
-### 支持的分类
+| 现象 | 处理 |
+| --- | --- |
+| 400，缺少命令说明 | 检查 tar 包根目录或清单内嵌数组。清单声明的每个命令都要有描述。修复校验错误后可沿用未保存的版本号。 |
+| 400，版本或标识不同 | 核对上传表单、包内 `package.json` 与 npm 的目标版本。 |
+| 401 或 403 | 检查登录状态、发布权限和插件归属。 |
+| 409，版本已存在 | 先在开发者中心确认上次提交结果，再决定是否递增版本。 |
+| 提交后网络中断 | 先检查该版本是否已经保存，避免盲目重试。 |
 
-| 分类 slug         | 显示名称   |
-| ----------------- | ---------- |
-| `search-engines`  | 搜索引擎   |
-| `social-media`    | 社交媒体   |
-| `developer-tools` | 开发者工具 |
-| `web-automation`  | 网页自动化 |
-| `e-commerce`      | 电子商务   |
-| `data-extraction` | 数据提取   |
+## 维护官方仓库 {#official}
 
-### slug 规则
+[插件仓库](https://github.com/dyyz1993/xbrowser-plugins)的维护者还需要在插件目录提供 `LICENSE`、`MARKET_DESCRIPTION.md` 和 `CHANGELOG.md`。提交前运行 `pnpm typecheck`、`pnpm typecheck:plugins`、`pnpm check:contracts` 和 `pnpm test`。可用下列命令只读比较某个插件与市场版本。
 
-- 只允许小写字母、数字、连字符（`-`）
-- 正则：`^[a-z0-9-]+$`
-- 全局唯一（已被占用的 slug 无法使用）
-- 建议：使用英文短名，如 `github-seo`、`douyin-scraper`
-
----
-
-## 5. 发布插件
-
-使用网页端发布（推荐）：
-
-1. 登录 https://xbrowser.dev
-2. 进入 **发布插件** 页面
-3. 填写插件名称、slug、描述等信息
-4. 上传插件文件（zip/tar.gz）
-5. 提交审核
-
-### API 发布（适合自动化/CI/CD）
-
-```bash
-# 1. 登录获取 token（替换为你的 token）
-TOKEN="your-api-key"
-
-# 2. 通过 API 发布
-curl -X POST https://xbrowser.dev/api/plugins/publish \
-  -H "Authorization: Bearer $TOKEN" \
-  -F "metadata={\"name\":\"My Plugin\",\"slug\":\"my-plugin\",\"version\":\"1.0.0\",\"description\":\"A great plugin\"};type=application/json" \
-  -F "file=@./my-plugin.tar.gz"
+```sh
+node scripts/publish-plugins.mjs --only baidu --dry-run
 ```
 
-### 必填字段
+官方仓库的发布检查会核对 `package.json` 中的授权、非空许可和市场简介，以及 `CHANGELOG.md` 中与当前版本匹配的标题和正文（例如 `## [1.2.3]`）。从 OpenCLI 迁移的插件保留上游 Apache-2.0 和自有部分的 MIT 许可，并在 `NOTICE` 标注来源和改动。若使用 npm 的 `files` 白名单，打包后请核对署名和完整许可是否随包分发。
 
-| 字段        | 验证规则              |
-| ----------- | --------------------- |
-| name        | 1-100 字符            |
-| slug        | 小写+连字符，全局唯一 |
-| version     | semver 格式（x.y.z）  |
-| description | 至少 1 字符           |
+发布后可以用 `xbrowser plugin check <安装名> --json` 核对版本。使用无副作用的操作在测试环境验证关键功能，按[接口变化识别指南](./plugin-metadata#health)处理页面和响应结构变化。
 
----
-
-## 6. 发布新版本
-
-在网页端编辑已有插件并上传新版本，或使用 API：
-
-```bash
-curl -X POST https://xbrowser.dev/api/plugins/my-plugin/versions \
-  -H "Authorization: Bearer $TOKEN" \
-  -F "version=2.0.0" \
-  -F "changelog=添加了新功能 X" \
-  -F "file=@./my-plugin-2.0.0.tar.gz"
-```
-
-### 版本号规则
-
-遵循 [Semantic Versioning](https://semver.org/):
-
-- `1.0.0 → 1.0.1`：Bug 修复（PATCH）
-- `1.0.0 → 1.1.0`：新增功能（MINOR）
-- `1.0.0 → 2.0.0`：破坏性变更（MAJOR）
-
----
-
-## 7. 插件审核流程
-
-### 审核状态
-
-```
-[提交] → pending（待审核）
-              │
-              ├──→ approved（已通过）← 在市场中可见
-              │
-              └──→ rejected（已驳回）← 附带驳回原因
-                       │
-                       └──→ 修改后重新提交
-```
-
-### 状态说明
-
-| 状态       | 说明                   | 是否在市场可见 |
-| ---------- | ---------------------- | -------------- |
-| `pending`  | 刚提交，等待管理员审核 | ❌ 不可见      |
-| `approved` | 审核通过               | ✅ 可见        |
-| `rejected` | 审核驳回（附原因）     | ❌ 不可见      |
-| `removed`  | 已下架                 | ❌ 不可见      |
-
-### 查看审核状态
-
-登录 https://xbrowser.dev/developer 查看你的插件审核状态。
-
-### 被驳回怎么办？
-
-1. 查看驳回原因（`rejectReason` 字段）
-2. 修改插件代码/描述
-3. 重新上传新版本
-
----
-
-## 8. 管理你的插件
-
-### 开发者仪表盘
-
-访问 https://xbrowser.dev/developer
-
-功能：
-
-- 查看已发布的所有插件
-- 查看审核状态
-- 查看下载量、浏览量
-- 快速发布新版本
-
----
-
-## 9. API 与 CI/CD 集成
-
-### API 端点
-
-| 方法 | 路径                           | 说明       |
-| ---- | ------------------------------ | ---------- |
-| GET  | `/api/plugins`                 | 列出插件   |
-| GET  | `/api/plugins/{slug}`          | 查看插件   |
-| POST | `/api/plugins/publish`         | 发布插件   |
-| POST | `/api/plugins/{slug}/versions` | 发布新版本 |
-
-所有 API 请求需在 Header 中携带 `Authorization: Bearer <token>`。Token 从 https://xbrowser.dev/account 获取。
-
-### GitHub Actions 自动发布
-
-```yaml
-name: Publish Plugin
-
-on:
-  push:
-    tags:
-      - 'v*'
-
-jobs:
-  publish:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Publish via API
-        env:
-          XBROWSER_TOKEN: ${{ secrets.XBROWSER_TOKEN }}
-        run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          curl -X POST https://xbrowser.dev/api/plugins/publish \
-            -H "Authorization: Bearer $XBROWSER_TOKEN" \
-            -F "metadata={\"name\":\"$(node -e \"console.log(require('./package.json').name)\")\",\"slug\":\"$(node -e \"console.log(require('./package.json').xbrowser?.slug || 'my-plugin')\")\",\"version\":\"$VERSION\"};type=application/json" \
-            -F "file=@./plugin.tar.gz"
-```
-
-### 配置 GitHub Secrets
-
-1. 进入 GitHub 仓库 **Settings → Secrets and variables → Actions**
-2. 添加 Repository Secret: `XBROWSER_TOKEN`（从 https://xbrowser.dev/account 获取）
-
-> **安全提示**: 不要将 token 硬编码在代码中。使用 GitHub Secrets 存储敏感信息。
-
-### 自动版本号管理
-
-结合 `standard-version` 或 `semantic-release` 自动管理版本号：
-
-```bash
-# 安装
-npm install -D standard-version
-
-# 发布流程
-npm run release -- --release-as minor  # 自动 bump 版本 + 生成 changelog
-git push --follow-tags origin main     # 推送代码和标签
-# GitHub Actions 自动触发发布
-```
-
-在 `package.json` 中添加：
-
-```json
-{
-  "scripts": {
-    "release": "standard-version"
-  }
-}
-```
-
----
-
-## 11. 插件 Skill 配置
-
-### 什么是 Skill？
-
-Skill 是插件的能力声明，告诉 XBrowser 平台你的插件能做什么。通过 `package.json` 中的 `xbrowser` 字段定义。
-
-### commands — 支持的命令
-
-```json
-{
-  "xbrowser": {
-    "commands": ["scrape", "click", "type", "screenshot", "wait"]
-  }
-}
-```
-
-每个命令对应插件入口文件中的一个异步函数：
-
-```typescript
-export default {
-  commands: {
-    scrape: async ctx => {
-      /* ... */
-    },
-    click: async ctx => {
-      /* ... */
-    },
-    type: async ctx => {
-      /* ... */
-    },
-    screenshot: async ctx => {
-      /* ... */
-    },
-    wait: async ctx => {
-      /* ... */
-    },
-  },
-}
-```
-
-### sites — 兼容的目标网站
-
-```json
-{
-  "xbrowser": {
-    "sites": ["baidu.com", "google.com", "github.com"]
-  }
-}
-```
-
-声明你的插件可以在哪些网站上使用。用户可以按网站搜索插件。
-
-### tags — 搜索标签
-
-```json
-{
-  "xbrowser": {
-    "tags": ["SEO", "scraping", "automation", "testing", "monitoring"]
-  }
-}
-```
-
-标签用于搜索和推荐。建议 3-5 个标签。
-
-### category — 分类
-
-```json
-{
-  "xbrowser": {
-    "category": "web-automation"
-  }
-}
-```
-
-可选分类：`search-engines`、`social-media`、`developer-tools`、`web-automation`、`e-commerce`、`data-extraction`
-
-### 完整 Skill 配置示例
-
-```json
-{
-  "name": "xbrowser-plugin-github",
-  "version": "1.2.0",
-  "description": "GitHub 仓库数据自动提取和 SEO 分析插件",
-  "author": "Developer Name",
-  "main": "index.ts",
-  "xbrowser": {
-    "slug": "github-seo",
-    "commands": ["scrape-repo", "analyze-seo", "extract-readme"],
-    "sites": ["github.com"],
-    "tags": ["github", "SEO", "scraping", "developer-tools"],
-    "category": "developer-tools",
-    "license": "MIT",
-    "homepageUrl": "https://github.com/dev/xbrowser-github-plugin",
-    "repositoryUrl": "https://github.com/dev/xbrowser-github-plugin",
-    "npmPackage": "@dev/xbrowser-plugin-github"
-  }
-}
-```
-
----
-
-## 12. 常见问题 FAQ
-
-### Q: 发布失败 401 Unauthorized
-
-**A**: 先执行 `xbrowser-marketplace auth login` 登录，用 `xbrowser-marketplace auth whoami` 确认登录状态。
-
-### Q: slug 已存在
-
-**A**: slug 全局唯一。换一个名字，或检查是否你已经发布过同名插件。
-
-### Q: 版本号格式错误
-
-**A**: 必须使用 semver 格式：`x.y.z`（如 `1.0.0`、`2.1.3`、`0.1.0`）。
-
-### Q: 如何查看审核状态？
-
-**A**: 登录后访问 https://xbrowser.dev/developer 查看你的所有插件和审核状态。
-
-### Q: 审核要多久？
-
-**A**: 通常 1-2 个工作日。被驳回时会附带原因，修改后可重新提交。
-
-### Q: 如何删除已发布的插件？
-
-**A**: 目前需要联系管理员。后续会支持开发者自行下架。
-
-### Q: 可以更新已发布版本的描述吗？
-
-**A**: 可以通过发布新版本更新。暂不支持修改已发布版本的内容。
-
-### Q: 文件大小限制？
-
-**A**: 单个插件包建议不超过 10MB。
-
-### Q: 支持私有插件吗？
-
-**A**: 当前版本仅支持公开发布。私有插件功能规划中。
-
-### Q: CI/CD 中 token 过期怎么办？
-
-**A**: 重新登录获取新 token，更新 GitHub Secrets 中的 `XBROWSER_TOKEN`。
-
----
-
-## 附录：环境变量
-
-| 变量               | 说明       | 默认值                 |
-| ------------------ | ---------- | ---------------------- |
-| `XBROWSER_API_URL` | 服务器地址 | `https://xbrowser.dev` |
-| `XBROWSER_VERBOSE` | 详细日志   | `false`                |
-| `XBROWSER_DEBUG`   | 调试日志   | `false`                |
-
-## 附录：配置文件
-
-路径: `~/.xbrowser-marketplace/config.json`
-
-```json
-{
-  "baseUrl": "https://xbrowser.dev",
-  "token": "your-bearer-token-here",
-  "stats": {
-    "totalCalls": 42,
-    "lastCallAt": "2024-01-15T10:30:00Z"
-  }
-}
-```
+官方插件随插件仓库的发布流程提交，CLI 发版仅分发命令行工具。普通作者直接使用上面的网页或 HTTP 上传流程即可。

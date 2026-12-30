@@ -1,118 +1,31 @@
----
-title: 外链平台登录指南
----
+# 外链检查
 
-# 外链平台登录方式速查表
+从自己的网站和已公开的引用开始。先检查页面是否可访问、链接是否仍指向正确内容，再决定是否需要更正。`seo` 插件的 `backlinks` 命令提供站点目录，无法替代搜索引擎的真实引用报告。
 
-> 前提：你已在浏览器中登录 Google 和 GitHub（端口 9221）
+## 查找入口 {#directory}
 
----
-
-## ✅ Google 一键登录（点一下就进去）
-
-| # | 平台 | 入口 | 说明 |
-|---|------|------|------|
-| 1 | **YouTube** | https://studio.youtube.com | Google 独占，直接进 |
-| 2 | **Blogger** | https://www.blogger.com/profile/edit | Google 独占，直接进 |
-| 3 | **Medium** | https://medium.com/me/settings | Google OAuth，点 Sign in with Google |
-| 4 | **Pinterest** | https://www.pinterest.com/settings | Google OAuth |
-| 5 | **Reddit** | https://www.reddit.com/settings/profile | Google OAuth |
-| 6 | **About.me** | https://about.me/edit | Google 是主要登录方式 |
-| 7 | **WordPress.com** | https://wordpress.com/me/profile | Google OAuth |
-| 8 | **Dribbble** | https://dribbble.com/account/edit | Google OAuth |
-| 9 | **Behance (Adobe)** | https://www.behance.net/settings | Google OAuth（Adobe ID） |
-| 10 | **Wix** | https://www.wix.com/dashboard | Google OAuth |
-| 11 | **Quora** | https://www.quora.com/settings/profile | Google OAuth |
-| 12 | **SlideShare** | https://www.slideshare.net/settings | Google OAuth |
-| 13 | **Issuu** | https://issuu.com/settings/profile | Google OAuth |
-| 14 | **Scribd** | https://www.scribd.com/account-settings | Google OAuth |
-| 15 | **Flickr** | https://www.flickr.com/profile/edit | Google OAuth |
-| 16 | **Vimeo** | https://vimeo.com/settings | Google OAuth |
-| 17 | **Dailymotion** | https://www.dailymotion.com/settings/channel | Google OAuth |
-| 18 | **Imgur** | https://imgur.com/account/settings | Google OAuth |
-| 19 | **DeviantArt** | https://www.deviantart.com/settings/profile | Google OAuth |
-| 20 | **Scoop.it** | https://www.scoop.it/settings/curation | Google OAuth |
-| 21 | **Mix** | https://mix.com/add | Google OAuth |
-| 22 | **Pearltrees** | https://www.pearltrees.com/addurl | Google OAuth |
-| 23 | **Diigo** | https://www.diigo.com/bookmark | Google OAuth |
-| 24 | **Academia.edu** | https://www.academia.edu/settings | Google OAuth |
-| 25 | **500px** | https://500px.com/settings | Google OAuth |
-| 26 | **Tumblr** | https://www.tumblr.com/settings | Google OAuth |
-
-## ✅ GitHub 一键登录
-
-| # | 平台 | 入口 | 说明 |
-|---|------|------|------|
-| 1 | **GitHub** | https://github.com/settings/profile | 直接进（你已登录） |
-| 2 | **Stack Overflow** | https://stackoverflow.com/users/edit/current | Google + GitHub 都行 |
-| 3 | **WordPress.com** | https://wordpress.com/me/profile | Google + GitHub 都行 |
-
-## ⚠️ 需要单独注册（邮箱+密码）
-
-| # | 平台 | 入口 | 注册方式 |
-|---|------|------|----------|
-| 1 | **LinkedIn** | https://www.linkedin.com/in/me/edit | 邮箱+密码 |
-| 2 | **Facebook** | https://www.facebook.com/profile.php?sk=about | 邮箱/手机+密码 |
-| 3 | **Twitter/X** | https://twitter.com/settings/profile | 邮箱/手机+密码 |
-| 4 | **Instagram** | https://www.instagram.com/accounts/edit/ | 邮箱/手机+密码 |
-| 5 | **Linktree** | https://app.linktr.ee/dashboard | 邮箱+密码 |
-| 6 | **Weebly** | https://www.weebly.com | 邮箱+密码 |
-| 7 | **Jimdo** | https://www.jimdo.com | 邮箱+密码 |
-| 8 | **Strikingly** | https://www.strikingly.com/dashboard | 邮箱+密码 |
-| 9 | **Hatena Blog** | https://blog.hatena.ne.jp/-/config/profile | 邮箱+密码（日本平台） |
-| 10 | **Hotfrog** | https://www.hotfrog.com/add-business | 邮箱+密码 |
-| 11 | **Kompass** | https://www.kompass.com/addcompany | 邮箱+密码 |
-| 12 | **Yelp** | https://www.yelp.com/claim | 邮箱+密码（Apple OAuth） |
-| 13 | **BBB** | https://www.bbb.org/claim-your-business | 邮箱+密码 |
-| 14 | **Manta** | https://www.manta.com/add-a-business | 邮箱+密码 |
-| 15 | **Cylex** | https://www.cylex.us.com/add.aspx | 邮箱+密码 |
-| 16 | **EzineArticles** | https://ezinearticles.com/members/memberarea.php | 邮箱+用户名 |
-| 17 | **Sooper Articles** | https://www.sooperarticles.com/submit-articles.php | 邮箱+用户名 |
-| 18 | **Article City** | https://articlecity.com/submit-article | 邮箱+用户名 |
-| 19 | **Articlesnatch** | https://www.articlesnatch.com/submit-article | 邮箱+用户名 |
-| 20 | **BibSonomy** | https://www.bibsonomy.org/addBookmark | 邮箱+用户名 |
-| 21 | **Ask.fm** | https://ask.fm/settings/profile | 邮箱+密码 |
-| 22 | **Answerbag** | https://www.answerbag.com/profile/edit_profile | 邮箱+密码 |
-| 23 | **Digital Point** | https://forums.digitalpoint.com/account/profile | 邮箱+用户名 |
-| 24 | **WebmasterWorld** | https://www.webmasterworld.com/profile/edit | 邮箱+密码 |
-| 25 | **Warrior Forum** | https://www.warriorforum.com/profile.php?do=editprofile | 邮箱+密码 |
-| 26 | **PRLog** | https://www.prlog.org/login.html | 邮箱+密码 |
-| 27 | **PRFree** | https://prfree.org/submit | 邮箱+密码 |
-| 28 | **1888PressRelease** | https://www.1888pressrelease.com/submit-pr.html | 邮箱+密码 |
-| 29 | **Newswire** | https://www.newswire.com/account | 邮箱+密码 |
-| 30 | **ResearchGate** | https://www.researchgate.net/profile/me/settings | 邮箱+LinkedIn/ORCID |
-
-## 📧 无需登录（直接联系）
-
-| # | 平台 | 入口 | 提交方式 |
-|---|------|------|----------|
-| 1 | **CSS-Tricks** | https://css-tricks.com/contact/ | 联系表单（可自动填表） |
-| 2 | **Smashing Magazine** | https://www.smashingmagazine.com/write-for-us/ | 邮件联系编辑部 |
-| 3 | **Search Engine Journal** | https://www.searchenginejournal.com/contact/ | 联系表单 |
-
----
-
-## 快速操作指南
-
-### 第一批：用 Google 直接登录（26 个）
-```bash
-# 批量操作 — 每个平台登录后添加你的网站链接
-xbrowser seo login --platform youtube --cdp http://localhost:9221
-xbrowser seo login --platform medium --cdp http://localhost:9221
-xbrowser seo login --platform pinterest --cdp http://localhost:9221
-xbrowser seo submit-backlink --platform youtube --cdp http://localhost:9221
-xbrowser seo submit-backlink --platform medium --cdp http://localhost:9221
-# ... 以此类推
+```sh
+xbrowser plugin install seo
+xbrowser plugin schema seo backlinks --json
+xbrowser seo backlinks --search github --json
 ```
 
-### 第二批：用 GitHub 直接登录（3 个）
-```bash
-xbrowser seo login --platform github --cdp http://localhost:9221
-xbrowser seo login --platform stackoverflow --cdp http://localhost:9221
+支持的分类和参数以当前版本的 `schema` 为准。目录里的链接可能过期，请核对目标站点的最新规则。
+
+## 核对一个公开页面 {#inspect}
+
+下面读取页面标题与链接，返回结构化数据。将 `example.com` 换成要核对的公开页面或自己的测试页面。
+
+```sh
+xbrowser goto https://example.com --session links
+xbrowser code "return await xb.eval(() => Array.from(document.links, a => ({ text: a.innerText, href: a.href, rel: a.rel })))" --session links --json
+xbrowser session close --session links
 ```
 
-### 第三批：无登录直接提交（3 个）
-```bash
-xbrowser seo submit-guest-post --platform css-tricks --cdp http://localhost:9221 \
-  --name "Your Name" --email "you@example.com" --topic "Your article pitch"
-```
+检查链接目标、锚文本、`rel` 属性及是否需要重定向。对没有公开引用或使用客户端渲染的页面，结果可能为空。必要时用 `snapshot` 或截图核对页面实际状态。
+
+## 记录与复查 {#review}
+
+保留来源 URL、目标 URL、检查日期和发现的问题。用站点所有者工具确认真实流量与收录情况。修复自己站点上的失效链接后重新检查。需要第三方更正时，请通过对方公开提供的反馈渠道说明情况。
+
+如果要检查站点地图、robots.txt 或页面结构，请看[网站检查与内容插件](./seo-plugins)。

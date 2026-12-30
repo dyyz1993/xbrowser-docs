@@ -3,10 +3,13 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   deploy:
+    name: ${{ github.event_name == 'pull_request' && 'Build and check links' || 'Build and deploy' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,19 +26,21 @@ jobs:
       # 改成市场仓（dyyz1993/xbrowser-marketplace deploy.yml）同款的 plain wrangler：
       # 环境变量直接到 wrangler，token + 账号 ID 都显式给。
       - name: Install wrangler
+        if: github.event_name != 'pull_request'
         run: npm install --no-save wrangler@4
       # 账号 ID 不是 secret（wrangler whoami / 页面 URL 里到处可见），显式给免去 wrangler 探测账号
       - name: Deploy to Cloudflare Pages
+        id: pages
         env:
           CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 89d33e8baa4ff32eb2def95cff00e91b
-        if: env.CF_TOKEN_PRESENT == 'true'
+        if: github.event_name != 'pull_request' && env.CF_TOKEN_PRESENT == 'true'
         run: npx wrangler pages deploy .vitepress/dist --project-name=xbrowser-docs
       - name: Deploy skipped — CF_API_TOKEN is not set
         env:
           CF_TOKEN_PRESENT: ${{ secrets.CF_API_TOKEN != '' }}
-        if: env.CF_TOKEN_PRESENT != 'true'
+        if: github.event_name != 'pull_request' && env.CF_TOKEN_PRESENT != 'true'
         run: |
           echo "::warning::Deploy skipped: the CF_API_TOKEN secret is not set on this repository."
           echo "Set it once with:  gh secret set CF_API_TOKEN --repo dyyz1993/xbrowser-docs"
@@ -43,3 +48,36 @@ jobs:
           echo " repo dyyz1993/xbrowser-marketplace already has CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)."
           echo "Until then, deploys run manually with a locally logged-in wrangler:"
           echo "  npx wrangler pages deploy .vitepress/dist"
+      - name: Verify the public documentation and deployed bundle
+        if: steps.pages.outcome == 'success' && github.ref == 'refs/heads/main'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          origin=https://docs.xbrowser.dev
+          entry=$(grep -oE '/assets/app\.[[:alnum:]_-]+\.js' .vitepress/dist/index.html | head -1)
+          test -n "$entry"
+          fetch() {
+            curl --fail --silent --show-error --location --max-time 15 --max-redirs 3 \
+              --proto '=https' -H 'Cache-Control: no-cache' "$origin$1"
+          }
+          for route in / /guide/getting-started /plugins/using-plugins /api/http; do
+            page=.vitepress/dist${route}.html
+            if [[ "$route" == / ]]; then page=.vitepress/dist/index.html; fi
+            title=$(grep -oE '<title>[^<]+</title>' "$page" | head -1)
+            test -n "$title"
+            for attempt in {1..8}; do
+              if fetch "$route" > "$RUNNER_TEMP/page.html" &&
+                 grep -Fq "$entry" "$RUNNER_TEMP/page.html" &&
+                 grep -Fq "$title" "$RUNNER_TEMP/page.html"; then
+                echo "Verified $route with $entry"
+                break
+              fi
+              if [[ "$attempt" == 8 ]]; then
+                echo "::error::The new documentation was not served at $route"
+                exit 1
+              fi
+              sleep 8
+            done
+          done
+          fetch "$entry" > "$RUNNER_TEMP/bundle.js"
+          cmp ".vitepress/dist$entry" "$RUNNER_TEMP/bundle.js"
